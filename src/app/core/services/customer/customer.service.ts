@@ -1,7 +1,8 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, tap, shareReplay, finalize } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { provideImgixLoader } from '@angular/common';
 
 export interface Address {
     id?: number;

@@ -29,12 +29,6 @@ export class LandingComponent implements OnInit {
     showAuthModal = signal<boolean>(false);
     authModalTab = signal<'login' | 'register'>('login');
 
-    stats = [
-        { value: '+1k', label: 'Clientes activos' },
-        { value: '30 min', label: 'Entrega promedio' },
-        { value: '+20 ★', label: 'Restaurantes' },
-    ];
-
     features = [
         {
             icon: '🛵',

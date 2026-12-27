@@ -23,15 +23,3 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
 }
-
-.hero-section {
-    background-image: url('https://res.cloudinary.com/dhgsvmcmc/image/upload/v1789153026/hero-section-mobile_fduaki.png');
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position: center center;
-
-    @media (min-width: 768px) {
-        background-image: url('https://res.cloudinary.com/dhgsvmcmc/image/upload/v1789153035/hero-section-wide_bwodgx.png');
-        background-position: center center;
-    }
-}
