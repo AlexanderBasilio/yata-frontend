@@ -1,9 +1,11 @@
 .modal-overlay {
-  animation: fadeIn 0.3s ease-out;
+  animation: fadeIn 0.25s ease-out;
+  overscroll-behavior: contain;
 }
 
 .modal-content {
-  animation: slideUp 0.3s ease-out;
+  animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  overscroll-behavior: contain;
 }
 
 @keyframes fadeIn {
@@ -24,7 +26,23 @@
   }
 }
 
-// Scroll suave en el modal
+// Scroll suave y minimalista en el modal
 .modal-body {
   scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: #E2E8F0;
+    border-radius: 9999px;
+  }
 }

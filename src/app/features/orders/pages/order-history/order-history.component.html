@@ -270,14 +270,19 @@
               </div>
 
               <!-- Badge de Estado Dinámico -->
-              <div class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap flex items-center gap-1.5 shrink-0 border {{ getStatusBadgeClasses(order.status === 'PAYMENT_VERIFICATION' ? 'amber' : order.statusColor).bg }} {{ getStatusBadgeClasses(order.status === 'PAYMENT_VERIFICATION' ? 'amber' : order.statusColor).text }} {{ getStatusBadgeClasses(order.status === 'PAYMENT_VERIFICATION' ? 'amber' : order.statusColor).border }}">
-                @if (order.canPayNow || order.status === 'PENDING_PAYMENT' || order.status === 'CREATED' || order.status === 'PAYMENT_VERIFICATION') {
+              <div class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap flex items-center gap-1.5 shrink-0 border {{ getStatusBadgeClasses(getDisplayStatusColor(order)).bg }} {{ getStatusBadgeClasses(getDisplayStatusColor(order)).text }} {{ getStatusBadgeClasses(getDisplayStatusColor(order)).border }}">
+                @if (isPendingPayment(order)) {
                   <span class="relative flex h-2 w-2 shrink-0">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
                   </span>
+                } @else if (isPaymentInReview(order)) {
+                  <span class="relative flex h-2 w-2 shrink-0">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-sky-400"></span>
+                  </span>
                 }
-                <span>{{ order.status === 'PAYMENT_VERIFICATION' ? 'Verificando Pago' : (order.statusLabel || order.status) }}</span>
+                <span>{{ getDisplayStatusLabel(order) }}</span>
               </div>
             </div>
 
@@ -335,8 +340,8 @@
             <!-- Fila 4: Botones de Acción Contextual Directo -->
             <div class="pt-2">
 
-              <!-- A. Si está POR PAGAR: Botón magenta brillante -->
-              @if (order.canPayNow || order.status === 'PENDING_PAYMENT' || order.status === 'CREATED') {
+              <!-- A. Si está POR PAGAR (estrictamente CREATED o PENDING_PAYMENT): Botón magenta brillante -->
+              @if (isPendingPayment(order)) {
                 <button (click)="handlePayNow(order)"
                   class="w-full bg-gradient-to-r from-[#C30364] to-[#E8368A] hover:from-[#E8368A] hover:to-[#FF6DB5] text-white py-3 px-4 rounded-xl font-bold text-xs sm:text-sm shadow-[0_4px_20px_rgba(195,3,100,0.4)] hover:shadow-[0_4px_25px_rgba(195,3,100,0.55)] transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98]">
                   <span>💳</span>
@@ -347,16 +352,23 @@
                 </button>
               }
 
-              <!-- A.2 Si está en PAYMENT_VERIFICATION: Botón ámbar de verificación -->
-              @else if (order.status === 'PAYMENT_VERIFICATION') {
-                <button (click)="handlePayNow(order)"
-                  class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white py-3 px-4 rounded-xl font-bold text-xs sm:text-sm shadow-[0_4px_18px_rgba(217,119,6,0.35)] transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98]">
-                  <span>⏳</span>
-                  <span>Verificando Pago - Ver Estado</span>
-                  <svg class="w-4 h-4 ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                  </svg>
-                </button>
+              <!-- A.2 Si el cliente YA PAGÓ (WAITING_APPROVAL / PAYMENT_VERIFICATION): Pago en revisión -->
+              @else if (isPaymentInReview(order)) {
+                @if (order.status === 'PAYMENT_VERIFICATION' && (order.vertical === 'MARKET' || order.vertical === 'LIQUOR')) {
+                  <button (click)="handlePayNow(order)"
+                    class="w-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-300 py-3 px-4 rounded-xl font-semibold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98]">
+                    <span>⏳</span>
+                    <span>Pago en revisión — Ver estado</span>
+                    <svg class="w-4 h-4 ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                  </button>
+                } @else {
+                  <div class="bg-[#0284C7]/15 border border-[#0284C7]/35 text-[#38BDF8] p-2.5 rounded-xl text-xs flex items-center justify-center gap-2 text-center">
+                    <span>⏳</span>
+                    <span class="font-medium">Pago en revisión. Tu comprobante está siendo verificado.</span>
+                  </div>
+                }
               }
 
               <!-- B. Si está ENTREGADO (DELIVERED): Confirmar Recepción (Gana Puntos & XP) -->
@@ -368,8 +380,8 @@
                 </button>
               }
 
-              <!-- C. Si está EN CURSO (Cocinando / Recolectando / En Camino): Seguir Pedido en Vivo -->
-              @else if (order.canTrack || isEnCurso(order)) {
+              <!-- C. Si está EN CURSO (Pago Confirmado / Aceptado / Cocinando / Recolectando / En Camino): Seguir Pedido en Vivo -->
+              @else if (isEnCurso(order) || order.canTrack) {
                 <button (click)="handleTrackOrder(order)"
                   class="w-full bg-gradient-to-r from-[#5A3D88] to-[#7C3AED] hover:from-[#7C3AED] hover:to-[#9333EA] text-white py-3 px-4 rounded-xl font-bold text-xs sm:text-sm shadow-[0_4px_15px_rgba(90,61,136,0.3)] transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98]">
                   <span>📍</span>
@@ -393,15 +405,7 @@
                 </div>
               }
 
-              <!-- E. Si está WAITING_APPROVAL (Pago en revisión) -->
-              @else if (order.status === 'WAITING_APPROVAL') {
-                <div class="bg-[#0284C7]/15 border border-[#0284C7]/30 text-[#38BDF8] p-2.5 rounded-xl text-xs flex items-center justify-center gap-2 text-center">
-                  <span>⏳</span>
-                  <span class="font-medium">Pago en revisión. Tu comprobante está siendo verificado.</span>
-                </div>
-              }
-
-              <!-- F. Si fue cancelado o rechazado -->
+              <!-- E. Si fue cancelado o rechazado -->
               @else if (order.status === 'CANCELLED' || order.status === 'REJECTED_BY_RESTAURANT') {
                 <button (click)="handleReorder(order)"
                   class="w-full bg-[#221638] hover:bg-[#2D1B4B] text-[#9D96A8] hover:text-[#FAF8FB] border border-[#31204F] hover:border-[#C30364] py-2.5 px-3 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer">

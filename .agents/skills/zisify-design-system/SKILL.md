@@ -31,65 +31,71 @@ colors:
   error: "#DC2626"
   info: "#2563EB"
 typography:
-  h1:
+  brand-wordmark:
     fontFamily: Inknut Antiqua
+    fontWeight: 900
+  h1:
+    fontFamily: Inter
     fontSize: 60px
-    fontWeight: 700
+    fontWeight: 800
     lineHeight: 1.1
     letterSpacing: -0.02em
   h2:
-    fontFamily: Inknut Antiqua
+    fontFamily: Inter
     fontSize: 48px
-    fontWeight: 700
+    fontWeight: 800
     lineHeight: 1.15
     letterSpacing: -0.01em
   h3:
-    fontFamily: Inknut Antiqua
+    fontFamily: Inter
     fontSize: 36px
-    fontWeight: 600
+    fontWeight: 800
     lineHeight: 1.2
     letterSpacing: -0.01em
   h4:
-    fontFamily: Inknut Antiqua
+    fontFamily: Inter
     fontSize: 28px
-    fontWeight: 600
+    fontWeight: 800
     lineHeight: 1.25
   body-lg:
-    fontFamily: Epilogue
+    fontFamily: Plus Jakarta Sans
     fontSize: 18px
     fontWeight: 400
     lineHeight: 1.7
   body-md:
-    fontFamily: Epilogue
+    fontFamily: Plus Jakarta Sans
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.65
   body-sm:
-    fontFamily: Epilogue
+    fontFamily: Plus Jakarta Sans
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.6
   label-lg:
-    fontFamily: Epilogue
+    fontFamily: Plus Jakarta Sans
     fontSize: 16px
     fontWeight: 600
     lineHeight: 1.2
   label-md:
-    fontFamily: Epilogue
+    fontFamily: Plus Jakarta Sans
     fontSize: 14px
     fontWeight: 600
     lineHeight: 1.2
   label-sm:
-    fontFamily: Epilogue
+    fontFamily: Plus Jakarta Sans
     fontSize: 12px
     fontWeight: 500
     lineHeight: 1.2
     letterSpacing: 0.02em
   caption:
-    fontFamily: Epilogue
+    fontFamily: Plus Jakarta Sans
     fontSize: 12px
     fontWeight: 400
     lineHeight: 1.4
+  numeric:
+    fontFamily: Plus Jakarta Sans
+    fontVariantNumeric: "lining-nums tabular-nums"
 rounded:
   sm: 4px
   md: 8px
@@ -194,12 +200,24 @@ The palette is built around two foundational colors and their derived scales.
 
 ## Typography
 
-Two Google Fonts define the Zisify voice.
+Three Google Fonts define the Zisify typographic system (2026 standard):
 
-- **Inknut Antiqua:** Used exclusively for H1–H4. Carries historical weight and distinctiveness — it grounds the brand in something meaningful, not generic. It creates immediate contrast with modern UI elements and makes the brand memorable.
-- **Epilogue:** Used for all body text, labels, captions, button text, inputs, and any UI copy. Clean, highly legible, modern. Handles all sizes without losing personality.
+- **Inter (Extra Bold 800):** Used for UI headings (`H1–H6`), section titles, and dish/store titles. Crisp, authoritative, high-impact.
+- **Plus Jakarta Sans:** Mandatory for **all numbers** (prices, KPIs, counters, ratings, totals), **body paragraphs**, labels, captions, buttons, inputs, and secondary text. Always apply `font-variant-numeric: lining-nums tabular-nums` so every digit has uniform height and clean column alignment. Sober, modern, highly legible, yet warm and distinctive.
+- **Inknut Antiqua:** Reserved exclusively for the official `ZISIFY` brand wordmark (`.font-zisify-brand`).
 
-Never use system fonts, Inter, or Roboto in any Zisify interface.
+Never use `Syne` for numbers or body text (its eccentric numerals hurt readability).
+
+## Light-First Standard for Ordering, Catalogs & Modals
+
+While brand headers, landing sections, and gamification highlights use Azul Noche (`#1A0A2E`), **all product catalogs, dish/product customization modals, and dense ordering sheets MUST default to Light Mode**:
+
+- **Surface:** Pure white (`#FFFFFF`) with soft secondary cards (`#F8F9FB`) and subtle borders (`#E5E7EB`).
+- **Text:** Deep ink (`#18122B` / `#111827`) for primary text, cool slate (`#4B5563` / `#6B7280`) for secondary text, and `#C30364` magenta strictly for prices, active states, and primary CTAs.
+- **Modal Sheets & Header Images:**
+  - Use `z-[120]` (above `bottom-nav` `z-50`) and `h-[92dvh]` on mobile with a clean top breathing margin so the sheet never crowds the browser chrome and the pinned footer CTA is never obscured.
+  - Apply `overscroll-behavior: contain` on the overlay and scrollable modal body to prevent background scroll chaining.
+  - Header photos inside light sheets must blend smoothly into the white body with a bottom gradient fade (`bg-gradient-to-t from-white via-white/75 to-transparent`) — never a harsh horizontal cut.
 
 ## Layout
 

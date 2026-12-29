@@ -1,243 +1,261 @@
-<div class="modal-overlay fixed inset-0 bg-[#0D0518]/85 backdrop-blur-md z-40 flex items-end sm:items-center justify-center">
+<div class="modal-overlay fixed inset-0 bg-black/45 backdrop-blur-xs z-[120] flex items-end sm:items-center justify-center pt-5 sm:p-4 overflow-hidden"
+     (click)="onClose()">
 
-  <!-- Modal container -->
+  <!-- Modal container: Light Mode limpio, ocupa casi todo el alto con margen superior sutil -->
   <div
-    class="modal-content bg-gradient-to-br from-[#221638] to-[#1A0A2E] rounded-t-[24px] sm:rounded-[24px] w-full max-w-lg max-h-[90vh] overflow-y-auto animate-slide-up border border-[#31204F]">
+    class="modal-content relative bg-white text-[#18122B] rounded-t-[28px] sm:rounded-[28px] w-full max-w-lg h-[92dvh] sm:h-auto sm:max-h-[90dvh] flex flex-col overflow-hidden shadow-[0_-12px_40px_rgba(15,23,42,0.18)] border border-gray-100 animate-slide-up"
+    (click)="$event.stopPropagation()">
 
-    <!-- Header con imagen -->
-    <div class="modal-header relative h-56 bg-[#1A0A2E]">
-      <img [src]="dish().imageUrl" [alt]="dish().name" class="w-full h-full object-cover opacity-90">
-      <!-- Gradiente superpuesto inferior para difuminar -->
-      <div class="absolute inset-0 bg-gradient-to-t from-[#1A0A2E] to-transparent opacity-80"></div>
+    <!-- Botón cerrar flotante siempre accesible -->
+    <button type="button" data-analytics="dish_close" (click)="onClose()" aria-label="Cerrar detalle del plato"
+      class="absolute top-3.5 right-3.5 z-30 w-9 h-9 bg-white/90 hover:bg-white backdrop-blur-md rounded-full flex items-center justify-center text-gray-800 hover:text-black shadow-md border border-black/10 transition-all active:scale-95 cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
 
-      <!-- Botón cerrar -->
-      <button data-analytics="dish_close" (click)="onClose()"
-        class="absolute top-4 right-4 w-10 h-10 bg-[#221638]/80 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-[#31204F] transition-colors border border-[#31204F]">
-        <svg class="w-6 h-6 text-[#FAF8FB]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
+    <!-- Área desplazable (Imagen + Detalles + Opciones) -->
+    <div class="modal-body flex-1 overflow-y-auto">
 
-    <!-- Contenido -->
-    <div class="modal-body p-6">
+      <!-- Header con imagen y difuminado suave hacia blanco (sin corte abrupto) -->
+      <div class="modal-header relative h-60 sm:h-64 bg-gray-100 overflow-hidden shrink-0">
+        <img [src]="dish().imageUrl" [alt]="dish().name" class="w-full h-full object-cover object-center">
+        <!-- Difuminado progresivo en la base hacia el fondo blanco -->
+        <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white via-white/75 to-transparent pointer-events-none"></div>
+      </div>
 
-      <!-- Nombre y descripción -->
-      <h2 class="text-[28px] font-['Inknut_Antiqua'] font-semibold text-[#FAF8FB] mb-2 leading-tight">
-        {{ dish().name }}
-      </h2>
+      <!-- Contenido principal -->
+      <div class="relative z-10 -mt-7 px-5 sm:px-6 pb-6">
 
-      @if (dish().description) {
-        <div class="mb-4">
-          <p class="text-xs font-bold text-[#FAF8FB] mb-1">Descripción del plato</p>
-          <p class="text-sm text-[#9D96A8] leading-relaxed">
-            {{ dish().description }}
-          </p>
-        </div>
-      }
+        <!-- Nombre y descripción -->
+        <h2 class="text-2xl sm:text-[26px] font-extrabold text-[#18122B] mb-2 leading-snug tracking-tight">
+          {{ dish().name }}
+        </h2>
 
-      <!-- Precio unitario y costo de tápers -->
-      <div class="bg-[#1A0A2E] rounded-xl p-4 mb-6 border border-[#31204F]">
-        <p class="text-xs text-[#9D96A8] font-medium">Precio unitario (sin adicionales)</p>
-        <p class="text-2xl font-bold text-[#C30364]">
-          S/ {{ dish().price.toFixed(2) }}
-        </p>
-
-        <!-- Detalle de tápers / empaque -->
-        @if ((dish().defaultPackagingFee || 0) > 0) {
-          <p class="text-xs text-[#9D96A8] mt-2 pt-2 border-t border-[#31204F]">
-            Costo adicional por tápers/empaque: <strong class="text-[#FAF8FB]">S/ {{ dish().defaultPackagingFee!.toFixed(2) }}</strong>
-          </p>
-        } @else {
-          <p class="text-xs text-[#16A34A] mt-2 pt-2 border-t border-[#31204F]">
-            Los tápers vienen incluídos en el precio unitario
-          </p>
+        @if (dish().description) {
+          <div class="mb-5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">Descripción del plato</p>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              {{ dish().description }}
+            </p>
+          </div>
         }
-      </div>
 
-      <!-- Contador de cantidad del plato principal -->
-      <div class="quantity-section bg-[#1A0A2E] border border-[#31204F] rounded-xl p-4 mb-6">
-        <p class="text-sm font-semibold text-[#FAF8FB] mb-3">Cantidad</p>
-        <div class="flex items-center justify-between">
-          <button data-analytics="dish_quantity_decrease" (click)="decreaseQuantity()" [disabled]="quantity() <= 1"
-            class="w-10 h-10 bg-[#221638] border border-[#31204F] rounded-full flex items-center justify-center font-bold text-xl text-[#FAF8FB] hover:bg-[#31204F] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-            −
-          </button>
-
-          <span class="text-2xl font-bold text-[#FAF8FB]">
-            {{ quantity() }}
-          </span>
-
-          <button data-analytics="dish_quantity_increase" (click)="increaseQuantity()"
-            class="w-10 h-10 bg-gradient-to-br from-[#C30364] to-[#E8368A] text-[#FAF8FB] rounded-full flex items-center justify-center font-bold text-xl hover:shadow-[0_4px_20px_rgba(195,3,100,0.40)] transition-all">
-            +
-          </button>
-        </div>
-      </div>
-
-      <!-- Selecciones REQUERIDAS (obligatorias) -->
-      @if (requiredSelections().length > 0) {
-      <div class="required-selections mb-6">
-        @for (selection of requiredSelections(); track selection.id) {
-        <div class="selection-group bg-[#221638] border border-[#C30364]/40 rounded-xl p-4 mb-4">
-          <h3 class="text-base font-bold text-[#FAF8FB] mb-1 flex items-center gap-2">
-            <span class="text-[#C30364]">●</span>
-            {{ selection.title }}
-          </h3>
-          <p class="text-xs text-[#9D96A8] mb-3">
-            Obligatorio - Elige {{ selection.minSelections }}
+        <!-- Precio unitario y costo de tápers -->
+        <div class="bg-[#F8F9FB] rounded-2xl p-4 mb-5 border border-gray-200/80">
+          <p class="text-xs text-gray-500 font-medium">Precio unitario (sin adicionales)</p>
+          <p class="text-2xl font-bold text-[#C30364] font-jakarta tabular-nums mt-0.5">
+            S/ {{ dish().price.toFixed(2) }}
           </p>
 
-          <div class="space-y-2">
-            @for (option of selection.options; track option.id) {
-            <label class="flex items-center justify-between p-3 border rounded-lg transition-all"
-              [class.cursor-pointer]="option.isAvailable"
-              [class.cursor-not-allowed]="!option.isAvailable"
-              [class.opacity-50]="!option.isAvailable"
-              [class.border-[#C30364]]="isRequiredSelected(selection.id, option.id) && option.isAvailable"
-              [class.bg-[#31204F]]="isRequiredSelected(selection.id, option.id) && option.isAvailable"
-              [class.border-[#31204F]]="!isRequiredSelected(selection.id, option.id) || !option.isAvailable"
-              [class.bg-[#1A0A2E]]="!isRequiredSelected(selection.id, option.id)">
+          <!-- Detalle de tápers / empaque -->
+          @if ((dish().defaultPackagingFee || 0) > 0) {
+            <p class="text-xs text-gray-600 mt-2.5 pt-2.5 border-t border-gray-200/80">
+              Costo adicional por tápers/empaque: <strong class="text-[#18122B] font-semibold tabular-nums">S/ {{ dish().defaultPackagingFee!.toFixed(2) }}</strong>
+            </p>
+          } @else {
+            <p class="text-xs text-emerald-700 font-medium mt-2.5 pt-2.5 border-t border-gray-200/80 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <span>Los tápers vienen incluidos en el precio unitario</span>
+            </p>
+          }
+        </div>
 
-              <div class="flex items-center gap-3">
-                <input [type]="selection.maxSelections > 1 ? 'checkbox' : 'radio'" [name]="'selection-' + selection.id"
-                  [disabled]="!option.isAvailable"
-                  [checked]="isRequiredSelected(selection.id, option.id)"
-                  (change)="selectRequired(selection, option.id)" class="w-5 h-5 text-[#C30364] bg-[#1A0A2E] border-[#31204F] focus:ring-[#C30364] disabled:opacity-50">
+        <!-- Contador de cantidad del plato principal -->
+        <div class="quantity-section bg-white border border-gray-200 rounded-2xl p-4 mb-5 shadow-2xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-[#18122B]">Cantidad</p>
+              <p class="text-xs text-gray-500">Unidades de este plato</p>
+            </div>
+            <div class="flex items-center gap-4">
+              <button type="button" data-analytics="dish_quantity_decrease" (click)="decreaseQuantity()" [disabled]="quantity() <= 1"
+                class="w-10 h-10 bg-gray-100 border border-gray-200 rounded-full flex items-center justify-center font-bold text-xl text-[#18122B] hover:bg-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                −
+              </button>
 
-                <div>
-                  <p class="text-sm font-semibold text-[#FAF8FB]">
-                    {{ option.name }}
-                  </p>
-                  @if (option.priceAdjustment > 0) {
-                  <p class="text-xs text-[#9D96A8]">
-                    + S/ {{ option.priceAdjustment.toFixed(2) }}
-                  </p>
-                  } @else if (option.priceAdjustment === 0) {
-                  <p class="text-xs text-[#16A34A]">
-                    Incluido
-                  </p>
-                  }
-                </div>
-              </div>
-            </label>
-            }
+              <span class="text-xl font-bold text-[#18122B] font-jakarta tabular-nums min-w-[1.5rem] text-center">
+                {{ quantity() }}
+              </span>
+
+              <button type="button" data-analytics="dish_quantity_increase" (click)="increaseQuantity()"
+                class="w-10 h-10 bg-gradient-to-br from-[#C30364] to-[#E8368A] text-white rounded-full flex items-center justify-center font-bold text-xl shadow-[0_4px_14px_rgba(195,3,100,0.30)] hover:shadow-[0_4px_18px_rgba(195,3,100,0.45)] active:scale-95 transition-all cursor-pointer">
+                +
+              </button>
+            </div>
           </div>
         </div>
-        }
-      </div>
-      }
 
-      <!-- Modificadores OPCIONALES (extras) -->
-      @if (modifiers().length > 0) {
-      <div class="modifiers-section mb-6">
-        <h3 class="text-lg font-bold text-[#FAF8FB] mb-3">
-          Agrega extras
-        </h3>
+        <!-- Selecciones REQUERIDAS (obligatorias) -->
+        @if (requiredSelections().length > 0) {
+        <div class="required-selections mb-5">
+          @for (selection of requiredSelections(); track selection.id) {
+          <div class="selection-group bg-white border border-gray-200 rounded-2xl p-4 mb-4 shadow-2xs">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="text-sm sm:text-base font-bold text-[#18122B] flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#C30364] shrink-0"></span>
+                <span>{{ selection.title }}</span>
+              </h3>
+              <span class="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#FFF0F7] text-[#C30364] border border-[#C30364]/20 shrink-0">
+                Obligatorio
+              </span>
+            </div>
+            <p class="text-xs text-gray-500 mb-3">
+              Elige {{ selection.minSelections }}
+            </p>
 
-        <div class="space-y-4">
-          @for (modifier of modifiers(); track modifier.id) {
-          <div class="modifier-group">
-            <!-- Título del grupo de modificador -->
-            <h4 class="text-sm font-semibold text-[#9D96A8] mb-2">
-              {{ modifier.name }}
-              @if (modifier.maxSelection > 0) {
-              <span class="text-xs text-[#716A7D]">(máx. {{ modifier.maxSelection }})</span>
-              }
-            </h4>
-
-            <!-- Opciones del modificador -->
             <div class="space-y-2">
-              @for (option of modifier.options; track option.id) {
-              <div class="modifier-item bg-[#1A0A2E] border border-[#31204F] rounded-xl p-3"
-                   [class.opacity-50]="!option.isAvailable">
-                <div class="flex items-center justify-between">
+              @for (option of selection.options; track option.id) {
+              <label class="flex items-center justify-between p-3 border rounded-xl transition-all"
+                [class.cursor-pointer]="option.isAvailable"
+                [class.cursor-not-allowed]="!option.isAvailable"
+                [class.opacity-50]="!option.isAvailable"
+                [class.border-[#C30364]]="isRequiredSelected(selection.id, option.id) && option.isAvailable"
+                [class.bg-[#FFF0F7]/70]="isRequiredSelected(selection.id, option.id) && option.isAvailable"
+                [class.border-gray-200]="!isRequiredSelected(selection.id, option.id) || !option.isAvailable"
+                [class.bg-[#F8F9FB]]="!isRequiredSelected(selection.id, option.id)">
+
+                <div class="flex items-center gap-3">
+                  <input [type]="selection.maxSelections > 1 ? 'checkbox' : 'radio'" [name]="'selection-' + selection.id"
+                    [disabled]="!option.isAvailable"
+                    [checked]="isRequiredSelected(selection.id, option.id)"
+                    (change)="selectRequired(selection, option.id)"
+                    class="w-5 h-5 accent-[#C30364] border-gray-300 focus:ring-[#C30364] disabled:opacity-50">
+
                   <div>
-                    <p class="text-sm font-semibold text-[#FAF8FB]">
+                    <p class="text-sm font-semibold text-[#18122B]">
                       {{ option.name }}
                     </p>
-                    <p class="text-sm text-[#9D96A8]">
-                      + S/ {{ option.price.toFixed(2) }}
+                    @if (option.priceAdjustment > 0) {
+                    <p class="text-xs text-gray-600 font-jakarta tabular-nums">
+                      + S/ {{ option.priceAdjustment.toFixed(2) }}
                     </p>
+                    } @else if (option.priceAdjustment === 0) {
+                    <p class="text-xs text-emerald-700 font-medium">
+                      Incluido
+                    </p>
+                    }
                   </div>
-
-                  @if (getModifierOptionQuantity(option.id) > 0) {
-                  <div class="flex items-center gap-3">
-                    <button (click)="removeModifierOption(option.id)"
-                      class="w-8 h-8 bg-[#221638] border border-[#31204F] rounded-full flex items-center justify-center font-bold text-[#FAF8FB] hover:bg-[#31204F] transition-colors">
-                      −
-                    </button>
-
-                    <span class="text-lg font-bold text-[#FAF8FB] w-6 text-center">
-                      {{ getModifierOptionQuantity(option.id) }}
-                    </span>
-
-                    <button (click)="addModifierOption(modifier, option)"
-                      [disabled]="!option.isAvailable"
-                      class="w-8 h-8 bg-gradient-to-br from-[#C30364] to-[#E8368A] text-[#FAF8FB] rounded-full flex items-center justify-center font-bold hover:shadow-[0_4px_15px_rgba(195,3,100,0.40)] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none">
-                      +
-                    </button>
-                  </div>
-                  } @else {
-                  <button (click)="addModifierOption(modifier, option)"
-                    [disabled]="!option.isAvailable"
-                    class="px-4 py-2 bg-[#221638] text-[#C30364] border border-[#C30364] rounded-lg font-semibold text-sm hover:bg-[#31204F] transition-colors disabled:border-[#52465E] disabled:text-[#716A7D] disabled:cursor-not-allowed">
-                    Agregar
-                  </button>
-                  }
                 </div>
-              </div>
+              </label>
               }
             </div>
           </div>
           }
         </div>
-      </div>
-      }
+        }
 
-      <!-- Instrucciones especiales -->
-      <div class="instructions-section mb-6">
-        <h3 class="text-base font-bold text-[#FAF8FB] mb-3">
-          Instrucciones especiales (opcional)
-        </h3>
-        <textarea [(ngModel)]="specialInstructions" placeholder="Ej: Sin cebolla, poco picante..." rows="3"
-          maxlength="200"
-          class="w-full px-4 py-3 bg-[#1A0A2E] border border-[#31204F] text-[#FAF8FB] placeholder-[#52465E] rounded-xl focus:border-[#C30364] focus:ring-1 focus:ring-[#C30364] focus:outline-none resize-none text-sm"></textarea>
-        <p class="text-xs text-[#716A7D] text-right mt-1">
-          {{ specialInstructions().length }}/200
-        </p>
-      </div>
+        <!-- Modificadores OPCIONALES (extras) -->
+        @if (modifiers().length > 0) {
+        <div class="modifiers-section mb-5">
+          <h3 class="text-base font-bold text-[#18122B] mb-3">
+            Agrega extras
+          </h3>
 
-      <!-- Sección de Cubiertos (si el restaurante ofrece cubiertos) -->
-      @if (dish().allowCutleryRequest) {
-        <div class="cutlery-section bg-[#1A0A2E] border border-[#31204F] rounded-xl p-4 mb-6">
-          <label class="flex items-center gap-3 cursor-pointer select-none">
-            <input type="checkbox" 
-                   [checked]="includeCutlery()" 
-                   (change)="includeCutlery.set(!includeCutlery())"
-                   class="w-5 h-5 accent-[#C30364] rounded cursor-pointer">
-            <span class="text-sm font-semibold text-[#FAF8FB]">
-              @if ((dish().defaultCutleryFee || 0) > 0) {
-                ¿Deseas incluir cubiertos? (+S/ {{ dish().defaultCutleryFee!.toFixed(2) }})
-              } @else {
-                Solicitar cubiertos desechables (no tiene costo adicional).
-              }
-            </span>
-          </label>
-          <p class="text-[11px] text-[#716A7D] mt-2 italic leading-relaxed">
-            * Le sugerimos solicitar cubiertos desechables solo en casos que sean estrictamente necesarios. Ayúdanos a cuidar el medio ambiente.
+          <div class="space-y-4">
+            @for (modifier of modifiers(); track modifier.id) {
+            <div class="modifier-group">
+              <!-- Título del grupo de modificador -->
+              <h4 class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">
+                {{ modifier.name }}
+                @if (modifier.maxSelection > 0) {
+                <span class="font-medium normal-case text-gray-400">(máx. {{ modifier.maxSelection }})</span>
+                }
+              </h4>
+
+              <!-- Opciones del modificador -->
+              <div class="space-y-2">
+                @for (option of modifier.options; track option.id) {
+                <div class="modifier-item bg-[#F8F9FB] border border-gray-200/80 rounded-xl p-3"
+                     [class.opacity-50]="!option.isAvailable">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <p class="text-sm font-semibold text-[#18122B]">
+                        {{ option.name }}
+                      </p>
+                      <p class="text-xs text-gray-600 font-jakarta tabular-nums">
+                        + S/ {{ option.price.toFixed(2) }}
+                      </p>
+                    </div>
+
+                    @if (getModifierOptionQuantity(option.id) > 0) {
+                    <div class="flex items-center gap-2.5">
+                      <button type="button" (click)="removeModifierOption(option.id)"
+                        class="w-8 h-8 bg-white border border-gray-300 rounded-full flex items-center justify-center font-bold text-[#18122B] hover:bg-gray-100 transition-colors cursor-pointer">
+                        −
+                      </button>
+
+                      <span class="text-base font-bold text-[#18122B] font-jakarta tabular-nums w-6 text-center">
+                        {{ getModifierOptionQuantity(option.id) }}
+                      </span>
+
+                      <button type="button" (click)="addModifierOption(modifier, option)"
+                        [disabled]="!option.isAvailable"
+                        class="w-8 h-8 bg-gradient-to-br from-[#C30364] to-[#E8368A] text-white rounded-full flex items-center justify-center font-bold shadow-xs hover:shadow-[0_4px_12px_rgba(195,3,100,0.35)] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer">
+                        +
+                      </button>
+                    </div>
+                    } @else {
+                    <button type="button" (click)="addModifierOption(modifier, option)"
+                      [disabled]="!option.isAvailable"
+                      class="px-3.5 py-1.5 bg-white text-[#C30364] border border-[#C30364]/60 rounded-lg font-semibold text-xs hover:bg-[#FFF0F7] transition-colors disabled:border-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed cursor-pointer">
+                      Agregar
+                    </button>
+                    }
+                  </div>
+                </div>
+                }
+              </div>
+            </div>
+            }
+          </div>
+        </div>
+        }
+
+        <!-- Instrucciones especiales -->
+        <div class="instructions-section mb-5">
+          <h3 class="text-sm font-bold text-[#18122B] mb-2">
+            Instrucciones especiales (opcional)
+          </h3>
+          <textarea [(ngModel)]="specialInstructions" placeholder="Ej: Sin cebolla, poco picante..." rows="3"
+            maxlength="200"
+            class="w-full px-4 py-3 bg-[#F8F9FB] border border-gray-200 text-[#18122B] placeholder-gray-400 rounded-xl focus:bg-white focus:border-[#C30364] focus:ring-2 focus:ring-[#C30364]/15 focus:outline-none resize-none text-sm transition-all"></textarea>
+          <p class="text-[11px] text-gray-400 text-right mt-1 tabular-nums">
+            {{ specialInstructions().length }}/200
           </p>
         </div>
-      }
 
+        <!-- Sección de Cubiertos (si el restaurante ofrece cubiertos) -->
+        @if (dish().allowCutleryRequest) {
+          <div class="cutlery-section bg-[#F8F9FB] border border-gray-200/80 rounded-2xl p-4 mb-2">
+            <label class="flex items-center gap-3 cursor-pointer select-none">
+              <input type="checkbox"
+                     [checked]="includeCutlery()"
+                     (change)="includeCutlery.set(!includeCutlery())"
+                     class="w-5 h-5 accent-[#C30364] rounded cursor-pointer">
+              <span class="text-sm font-semibold text-[#18122B]">
+                @if ((dish().defaultCutleryFee || 0) > 0) {
+                  ¿Deseas incluir cubiertos? (+S/ {{ dish().defaultCutleryFee!.toFixed(2) }})
+                } @else {
+                  Solicitar cubiertos desechables (sin costo adicional).
+                }
+              </span>
+            </label>
+            <p class="text-[11px] text-gray-500 mt-2 italic leading-relaxed">
+              * Le sugerimos solicitar cubiertos desechables solo en casos que sean estrictamente necesarios. Ayúdanos a cuidar el medio ambiente.
+            </p>
+          </div>
+        }
+
+      </div>
     </div>
 
-    <!-- Footer con botón agregar -->
-    <div class="modal-footer sticky bottom-0 bg-[#221638]/95 backdrop-blur-md border-t border-[#31204F] p-4 pb-[80px] sm:pb-4 rounded-b-[24px]">
-      <button data-analytics="dish_add_to_cart" (click)="onAddToCart()" [disabled]="!canAddToCart()"
-        class="w-full bg-gradient-to-br from-[#C30364] to-[#E8368A] text-[#FAF8FB] py-4 rounded-xl font-bold text-lg hover:shadow-[0_4px_20px_rgba(195,3,100,0.40)] transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-between px-6">
+    <!-- Footer fijo en blanco limpio (siempre visible sobre la navegación inferior) -->
+    <div class="modal-footer shrink-0 bg-white/95 backdrop-blur-md border-t border-gray-100 px-5 py-4 shadow-[0_-6px_24px_rgba(15,23,42,0.06)]">
+      <button type="button" data-analytics="dish_add_to_cart" (click)="onAddToCart()" [disabled]="!canAddToCart()"
+        class="w-full bg-gradient-to-r from-[#C30364] to-[#E8368A] text-white py-3.5 rounded-2xl font-bold text-base shadow-[0_4px_18px_rgba(195,3,100,0.35)] hover:shadow-[0_6px_24px_rgba(195,3,100,0.48)] transition-all active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-between px-6 cursor-pointer">
         <span>Agregar al carrito</span>
-        <span>S/ {{ calculatedPrice().toFixed(2) }}</span>
+        <span class="font-jakarta tabular-nums">S/ {{ calculatedPrice().toFixed(2) }}</span>
       </button>
     </div>
 

@@ -295,23 +295,116 @@ export class OrderHistoryComponent implements OnInit {
     }
   }
 
+  isPendingPayment(order: CustomerUnifiedOrderDto): boolean {
+    const s = order.status?.toUpperCase();
+    return s === 'CREATED' || s === 'PENDING_PAYMENT';
+  }
+
+  isPaymentInReview(order: CustomerUnifiedOrderDto): boolean {
+    const s = order.status?.toUpperCase();
+    return s === 'WAITING_APPROVAL' || s === 'PAYMENT_VERIFICATION';
+  }
+
   isEnCurso(order: CustomerUnifiedOrderDto): boolean {
+    const s = order.status?.toUpperCase();
+    if (this.isPendingPayment(order) || this.isPaymentInReview(order) || this.isCompleted(order)) {
+      return false;
+    }
+    if (s === 'CANCELLED' || s === 'REJECTED_BY_RESTAURANT') {
+      return false;
+    }
     const active = [
-      'PREPARING',
+      'PAYMENT_CONFIRMED',
       'ACCEPTED_BY_RESTAURANT',
-      'COLLECTING',
       'CONFIRMED',
+      'PREPARING',
+      'COLLECTING',
       'READY_FOR_PICKUP',
       'READY_FOR_DELIVERY',
       'ON_THE_WAY',
       'IN_DELIVERY'
     ];
-    return order.statusGroup === 'ACTIVE' || active.includes(order.status);
+    return active.includes(s) || order.statusGroup === 'ACTIVE';
   }
 
   isCompleted(order: CustomerUnifiedOrderDto): boolean {
-    const completed = ['CONFIRMED_BY_CLIENT', 'CONFIRMED_BY_SYSTEM', 'DELIVERED', 'COMPLETED'];
-    return order.statusGroup === 'COMPLETED' || completed.includes(order.status);
+    const s = order.status?.toUpperCase();
+    const completed = ['CONFIRMED_BY_CLIENT', 'CONFIRMED_BY_SYSTEM', 'COMPLETED'];
+    return completed.includes(s) || (order.statusGroup === 'COMPLETED' && s !== 'DELIVERED');
+  }
+
+  getDisplayStatusLabel(order: CustomerUnifiedOrderDto): string {
+    switch (order.status?.toUpperCase()) {
+      case 'CREATED':
+      case 'PENDING_PAYMENT':
+        return 'Por Pagar';
+      case 'WAITING_APPROVAL':
+        return 'Pago en revisión';
+      case 'PAYMENT_VERIFICATION':
+        return 'Verificando Pago';
+      case 'PAYMENT_CONFIRMED':
+        return 'Pago Confirmado';
+      case 'ACCEPTED_BY_RESTAURANT':
+        return 'Aceptado';
+      case 'CONFIRMED':
+        return 'Confirmado';
+      case 'PREPARING':
+        return 'En preparación';
+      case 'COLLECTING':
+        return 'Recolectando';
+      case 'READY_FOR_PICKUP':
+        return 'Listo para recojo';
+      case 'READY_FOR_DELIVERY':
+        return 'Listo para envío';
+      case 'ON_THE_WAY':
+      case 'IN_DELIVERY':
+        return 'En camino';
+      case 'DELIVERED':
+        return 'Entregado';
+      case 'CONFIRMED_BY_CLIENT':
+      case 'CONFIRMED_BY_SYSTEM':
+      case 'COMPLETED':
+        return 'Completado';
+      case 'CANCELLED':
+        return 'Cancelado';
+      case 'REJECTED_BY_RESTAURANT':
+        return 'Rechazado';
+      default:
+        return order.statusLabel || order.status;
+    }
+  }
+
+  getDisplayStatusColor(order: CustomerUnifiedOrderDto): string {
+    switch (order.status?.toUpperCase()) {
+      case 'CREATED':
+      case 'PENDING_PAYMENT':
+        return 'amber';
+      case 'WAITING_APPROVAL':
+      case 'PAYMENT_VERIFICATION':
+        return 'blue';
+      case 'PAYMENT_CONFIRMED':
+      case 'ACCEPTED_BY_RESTAURANT':
+      case 'CONFIRMED':
+        return 'indigo';
+      case 'PREPARING':
+      case 'COLLECTING':
+      case 'READY_FOR_PICKUP':
+      case 'READY_FOR_DELIVERY':
+        return 'purple';
+      case 'ON_THE_WAY':
+      case 'IN_DELIVERY':
+        return 'blue';
+      case 'DELIVERED':
+      case 'CONFIRMED_BY_CLIENT':
+      case 'CONFIRMED_BY_SYSTEM':
+      case 'COMPLETED':
+        return 'emerald';
+      case 'CANCELLED':
+      case 'REJECTED_BY_RESTAURANT':
+        return 'red';
+      default:
+        return order.statusColor || 'default';
+    }
   }
 
   getStatusBadgeClasses(color?: string): { bg: string; text: string; border: string } {

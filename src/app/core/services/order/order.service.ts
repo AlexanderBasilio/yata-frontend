@@ -43,9 +43,21 @@ export class OrderService {
         }
 
         if (Array.isArray(res)) {
-          const porPagarStates = ['CREATED', 'PENDING_PAYMENT', 'PAYMENT_VERIFICATION'];
-          const activeStates = ['CONFIRMED', 'PREPARING', 'COLLECTING', 'READY_FOR_DELIVERY', 'IN_DELIVERY'];
-          const historyStates = ['DELIVERED', 'CONFIRMED_BY_CLIENT', 'CONFIRMED_BY_SYSTEM'];
+          const porPagarStates = ['CREATED', 'PENDING_PAYMENT'];
+          const activeStates = [
+            'WAITING_APPROVAL',
+            'PAYMENT_VERIFICATION',
+            'PAYMENT_CONFIRMED',
+            'ACCEPTED_BY_RESTAURANT',
+            'CONFIRMED',
+            'PREPARING',
+            'COLLECTING',
+            'READY_FOR_PICKUP',
+            'READY_FOR_DELIVERY',
+            'ON_THE_WAY',
+            'IN_DELIVERY'
+          ];
+          const historyStates = ['DELIVERED', 'CONFIRMED_BY_CLIENT', 'CONFIRMED_BY_SYSTEM', 'COMPLETED'];
 
           return {
             orders: res,
@@ -57,7 +69,7 @@ export class OrderService {
               pendingPayment: res.filter(o => porPagarStates.includes(o.status)).length,
               active: res.filter(o => activeStates.includes(o.status)).length,
               completed: res.filter(o => historyStates.includes(o.status)).length,
-              cancelled: res.filter(o => o.status === 'CANCELLED').length
+              cancelled: res.filter(o => o.status === 'CANCELLED' || o.status === 'REJECTED_BY_RESTAURANT').length
             },
             statusTabs: [
               { key: 'ALL', label: 'Todos', count: res.length },
